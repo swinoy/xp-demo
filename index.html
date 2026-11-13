@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>To-dos</title>
+  <style>
+    :root {
+      --page: #f4f4f1;
+      --card: #ffffff;
+      --text: #1d1d1b;
+      --muted: #6b6b66;
+      --line: #e3e3de;
+      --accent: #2f6f4f;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: var(--page);
+      color: var(--text);
+      line-height: 1.5;
+    }
+
+    main {
+      max-width: 32rem;
+      margin: 3rem auto;
+      padding: 1.5rem;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+    }
+
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 1rem;
+    }
+
+    h1 { margin: 0; font-size: 1.5rem; }
+
+    button { font: inherit; cursor: pointer; }
+
+    form { display: flex; gap: 0.5rem; }
+
+    #new-todo-text {
+      flex: 1;
+      min-width: 0;
+      padding: 0.5rem 0.75rem;
+      font: inherit;
+      color: var(--text);
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+    }
+
+    .add {
+      padding: 0.5rem 1rem;
+      color: #ffffff;
+      background: var(--accent);
+      border: 0;
+      border-radius: 8px;
+    }
+
+    .filters { display: flex; gap: 0.25rem; margin: 1rem 0 0.5rem; }
+
+    .filters button {
+      padding: 0.25rem 0.75rem;
+      color: var(--muted);
+      background: none;
+      border: 1px solid transparent;
+      border-radius: 999px;
+    }
+
+    .filters button[aria-pressed="true"] {
+      color: var(--text);
+      border-color: var(--line);
+    }
+
+    ul { margin: 0; padding: 0; list-style: none; }
+
+    li {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.5rem 0;
+      border-bottom: 1px solid var(--line);
+    }
+
+    li label {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      cursor: pointer;
+    }
+
+    li.done span { color: var(--muted); text-decoration: line-through; }
+
+    .delete {
+      padding: 0.25rem 0.5rem;
+      font-size: 1.25rem;
+      line-height: 1;
+      color: var(--muted);
+      background: none;
+      border: 0;
+    }
+
+    .delete:hover { color: var(--text); }
+
+    .left { margin: 0.75rem 0 0; font-size: 0.875rem; color: var(--muted); }
+
+    @media (max-width: 36rem) {
+      main { margin: 0; min-height: 100vh; border: 0; border-radius: 0; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <h1>To-dos</h1>
+    </header>
+
+    <form id="new-todo">
+      <input id="new-todo-text" type="text" placeholder="What needs doing?"
+             aria-label="New to-do" autocomplete="off">
+      <button class="add" type="submit">Add</button>
+    </form>
+
+    <nav class="filters" aria-label="Show">
+      <button type="button" data-filter="all">All <span class="count"></span></button>
+      <button type="button" data-filter="active">Active <span class="count"></span></button>
+      <button type="button" data-filter="done">Done <span class="count"></span></button>
+    </nav>
+
+    <ul id="todo-list"></ul>
+    <p id="items-left" class="left"></p>
+  </main>
+
+  <script src="app.js"></script>
+  <script>
+    // The page's state and the code that draws it; the logic is in app.js.
+    let todos = [];
+    let filter = 'all';
+
+    const form = document.getElementById('new-todo');
+    const input = document.getElementById('new-todo-text');
+    const list = document.getElementById('todo-list');
+    const left = document.getElementById('items-left');
+    const filterButtons = document.querySelectorAll('[data-filter]');
+
+    form.addEventListener('submit', (event) => {
+      event.preventDefault();
+      todos = addTodo(todos, input.value);
+      input.value = '';
+      render();
+    });
+
+    list.addEventListener('change', (event) => {
+      todos = toggleTodo(todos, idOf(event.target));
+      render();
+    });
+
+    list.addEventListener('click', (event) => {
+      if (!event.target.closest('.delete')) return;
+      todos = removeTodo(todos, idOf(event.target));
+      render();
+    });
+
+    for (const button of filterButtons) {
+      button.addEventListener('click', () => {
+        filter = button.dataset.filter;
+        render();
+      });
+    }
+
+    function idOf(element) {
+      return Number(element.closest('li').dataset.id);
+    }
+
+    function render() {
+      list.replaceChildren(...visibleTodos(todos, filter).map(renderTodo));
+
+      const counts = filterCounts(todos);
+      for (const button of filterButtons) {
+        const name = button.dataset.filter;
+        button.querySelector('.count').textContent = counts[name];
+        button.setAttribute('aria-pressed', String(name === filter));
+      }
+
+      left.textContent = itemsLeft(todos);
+    }
+
+    function renderTodo(todo) {
+      const item = document.createElement('li');
+      item.dataset.id = todo.id;
+      item.classList.toggle('done', todo.done);
+
+      const label = document.createElement('label');
+      const box = document.createElement('input');
+      box.type = 'checkbox';
+      box.checked = todo.done;
+      const text = document.createElement('span');
+      text.textContent = todo.text;
+      label.append(box, text);
+
+      const remove = document.createElement('button');
+      remove.type = 'button';
+      remove.className = 'delete';
+      remove.textContent = '×';
+      remove.setAttribute('aria-label', `Delete ${todo.text}`);
+
+      item.append(label, remove);
+      return item;
+    }
+
+    render();
+  </script>
+</body>
+</html>

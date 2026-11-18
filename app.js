@@ -49,6 +49,17 @@ function itemsLeft(todos) {
   return count === 1 ? '1 item left' : `${count} items left`;
 }
 
+// The theme the page switches to from the given one: 'light' or 'dark'.
+function nextTheme(theme) {
+  return theme === 'dark' ? 'light' : 'dark';
+}
+
+// The theme to open the page in, from whatever was saved last. Only 'dark' is
+// restored; a missing or unrecognised value gives 'light'.
+function parseTheme(saved) {
+  return saved === 'dark' ? 'dark' : 'light';
+}
+
 // index.html loads this file as a plain script, so the functions above become
 // globals there and the page works when opened straight from disk. Node loads
 // it as a CommonJS module, which is how the tests reach them.
@@ -60,5 +71,7 @@ if (typeof module !== 'undefined') {
     visibleTodos,
     filterCounts,
     itemsLeft,
+    nextTheme,
+    parseTheme,
   };
 }

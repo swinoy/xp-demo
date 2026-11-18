@@ -2,7 +2,15 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import app from './app.js';
 
-const { addTodo, removeTodo, visibleTodos, filterCounts, itemsLeft } = app;
+const {
+  addTodo,
+  removeTodo,
+  visibleTodos,
+  filterCounts,
+  itemsLeft,
+  nextTheme,
+  parseTheme,
+} = app;
 
 // Three to-dos, the second one done.
 const sample = [
@@ -56,4 +64,16 @@ test('itemsLeft counts the to-dos not done yet', () => {
   assert.equal(itemsLeft(sample), '2 items left');
   assert.equal(itemsLeft(sample.slice(0, 1)), '1 item left');
   assert.equal(itemsLeft([]), '0 items left');
+});
+
+test('nextTheme switches light to dark and dark back to light', () => {
+  assert.equal(nextTheme('light'), 'dark');
+  assert.equal(nextTheme('dark'), 'light');
+});
+
+test('parseTheme restores a saved dark choice and falls back to light for anything else', () => {
+  assert.equal(parseTheme('dark'), 'dark');
+  assert.equal(parseTheme('light'), 'light');
+  assert.equal(parseTheme(null), 'light');
+  assert.equal(parseTheme('purple'), 'light');
 });

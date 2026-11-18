@@ -12,7 +12,23 @@
       --muted: #6b6b66;
       --line: #e3e3de;
       --accent: #2f6f4f;
+      --on-accent: #ffffff;
+      color-scheme: light;
       font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    }
+
+    /* The dark theme: the same properties with a second set of colours. The
+       text pairs are all at least 4.5:1 (WCAG AA); color-scheme darkens the
+       checkboxes and the input's own controls. */
+    :root[data-theme="dark"] {
+      --page: #141413;
+      --card: #1f1f1d;
+      --text: #ecece8;
+      --muted: #a8a8a2;
+      --line: #3b3b37;
+      --accent: #6fbf93;
+      --on-accent: #0f1a13;
+      color-scheme: dark;
     }
 
     * { box-sizing: border-box; }
@@ -45,6 +61,14 @@
 
     button { font: inherit; cursor: pointer; }
 
+    #theme-toggle {
+      padding: 0.25rem 0.75rem;
+      color: var(--text);
+      background: none;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+    }
+
     form { display: flex; gap: 0.5rem; }
 
     #new-todo-text {
@@ -58,9 +82,11 @@
       border-radius: 8px;
     }
 
+    #new-todo-text::placeholder { color: var(--muted); opacity: 1; }
+
     .add {
       padding: 0.5rem 1rem;
-      color: #ffffff;
+      color: var(--on-accent);
       background: var(--accent);
       border: 0;
       border-radius: 8px;
@@ -118,11 +144,20 @@
       main { margin: 0; min-height: 100vh; border: 0; border-radius: 0; }
     }
   </style>
+  <script src="app.js"></script>
+  <script>
+    // The saved theme goes on the page before it is first drawn, so a dark
+    // choice never flashes light. Storage can be blocked, so it is optional.
+    let theme = 'light';
+    try { theme = parseTheme(localStorage.getItem('theme')); } catch (error) {}
+    document.documentElement.dataset.theme = theme;
+  </script>
 </head>
 <body>
   <main>
     <header>
       <h1>To-dos</h1>
+      <button type="button" id="theme-toggle"></button>
     </header>
 
     <form id="new-todo">
@@ -141,7 +176,6 @@
     <p id="items-left" class="left"></p>
   </main>
 
-  <script src="app.js"></script>
   <script>
     // The page's state and the code that draws it; the logic is in app.js.
     let todos = [];
@@ -152,6 +186,13 @@
     const list = document.getElementById('todo-list');
     const left = document.getElementById('items-left');
     const filterButtons = document.querySelectorAll('[data-filter]');
+    const themeButton = document.getElementById('theme-toggle');
+
+    themeButton.addEventListener('click', () => {
+      theme = nextTheme(theme);
+      applyTheme();
+      try { localStorage.setItem('theme', theme); } catch (error) {}
+    });
 
     form.addEventListener('submit', (event) => {
       event.preventDefault();
@@ -176,6 +217,12 @@
         filter = button.dataset.filter;
         render();
       });
+    }
+
+    // Shows the current theme, and labels the button with the one it switches to.
+    function applyTheme() {
+      document.documentElement.dataset.theme = theme;
+      themeButton.textContent = `Switch to ${nextTheme(theme)}`;
     }
 
     function idOf(element) {
@@ -218,6 +265,7 @@
       return item;
     }
 
+    applyTheme();
     render();
   </script>
 </body>

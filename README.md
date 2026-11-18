@@ -15,7 +15,7 @@ it's done, and use **All**, **Active** and **Done** to filter the list.
 | File | What it holds |
 | --- | --- |
 | `index.html` | The page: its markup, its styles and the code that draws the list |
-| `app.js` | The logic, as pure functions that take the list and return a new one |
+| `app.js` | The logic, as pure functions that take the list (or the theme) and return a new value |
 | `app.test.mjs` | The tests for `app.js` |
 
 ## Licence

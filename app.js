@@ -1,6 +1,6 @@
-// The to-do list's logic, kept as pure functions: each one takes the list and
-// returns a new value without changing what it was given, so the tests in
-// app.test.mjs can check them without a browser.
+// The page's logic, kept as pure functions: each one takes the list (or, for
+// the theme, the current theme) and returns a new value without changing what
+// it was given, so the tests in app.test.mjs can check them without a browser.
 //
 // A to-do looks like { id: 1, text: 'Buy milk', done: false }.
 
